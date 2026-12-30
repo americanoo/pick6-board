@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pick6 board</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="A phone board of NBA player stats, projections and the chance of clearing a line.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&family=Sofia+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--ink:light-dark(#1b1310,#f7efea);--mute:light-dark(#66574f,#b9a89f);--line:light-dark(#e9e0db,#322824);
+--lane:light-dark(#b8380f,#7e280c);--lane2:light-dark(#a02f0a,#6b2009);--soft:light-dark(#f7f1ee,#221b18);--go:light-dark(#123fc4,#8fabff);--goink:light-dark(#fff,#0c1330);--cond:"Sofia Sans Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums;padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--go);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{max-width:760px;margin:auto}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 8px}
+h1{font:800 28px/1 var(--cond);margin:0}.top p{margin:0;color:var(--mute);font-size:14px;text-align:end}
+#old{margin:0 16px 10px;padding:10px 12px;background:var(--ink);color:var(--bg);font-weight:600;font-size:15px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 16px 10px}
+.find input,.find select{height:44px;border:1px solid var(--line);background:var(--soft);padding:0 12px;border-radius:6px;font-size:16px}
+.find select{max-width:27vw;padding:0 6px}
+.head{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:2px solid var(--ink);padding-top:env(safe-area-inset-top,0px)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 8px}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;height:44px;padding:0 12px;border:0;background:none;color:var(--mute);font:700 18px/1 var(--cond)}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -4px var(--lane)}
+.cols{display:grid;grid-template-columns:var(--l) minmax(0,1fr);align-items:center}
+.app{--l:clamp(128px,38vw,230px)}
+.cols>span{background:var(--lane2);color:#fff;height:48px;display:flex;align-items:center;padding-left:16px;font-weight:600}
+.now{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center}
+.now b{font:800 24px/1 var(--cond)}.now button{height:48px;border:0;background:none;font-size:26px;line-height:1}.now button:disabled{opacity:.25}
+.board{display:grid;grid-template-columns:var(--l) minmax(0,1fr)}
+#lane{background:var(--lane);color:#fff}
+#lane button,.c{height:72px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:block;text-align:start;overflow:hidden}
+#lane button{color:#fff;border-color:rgba(255,255,255,.22);padding:0 8px 0 16px}
+#lane i{font:500 15px/1.1 var(--cond);display:block}#lane b{font:800 19px/1.1 var(--cond);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lane small{font-size:13px;display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lane u{text-decoration:none;background:#fff;color:#8f2a08;font-weight:700;padding:0 5px;border-radius:3px;margin-right:4px}
+#pan{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#pan::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
+.c{padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.c .n{display:flex;align-items:center;gap:11px}.c .n strong{font:800 34px/1 var(--cond);min-width:2.05em}
+.c .n small{font-size:14px;line-height:1.3;color:var(--mute);white-space:nowrap}.c .n small b{color:var(--ink);font-weight:700}
+.k{width:74px;padding:7px 0;text-align:center;border-radius:6px;font-size:13px;line-height:1.15;border:1px solid var(--line);color:var(--mute)}
+.k b{display:block;font:800 19px/1.05 var(--cond)}.k.y1{border-color:var(--go);color:var(--go)}.k.y2{background:var(--go);border-color:var(--go);color:var(--goink)}
+.none{padding:40px 16px;text-align:center;color:var(--mute);grid-column:1/-1;margin:0}
+@media(max-width:480px){.app{--l:clamp(116px,34vw,150px)}#lane button,.cols>span{padding-left:12px}#lane button{padding-right:4px}#lane b{font-size:17px}.c{padding:0 10px;gap:6px}.c .n{gap:6px}.c .n strong{font-size:30px;min-width:1.95em}.c .n small{font-size:13px}.k{width:68px}.k b{font-size:17px}.find{gap:6px}.find select{font-size:16px;max-width:30vw}}
+.key{padding:18px 16px 32px;color:var(--mute);font-size:15px}.key p{margin:0 0 10px;max-width:64ch}.key b{color:var(--ink)}
+</style>
+<div class="app">
+<header class="top"><h1>Pick6 board</h1><p id="when">Loading stats</p></header>
+<p id="old" hidden></p>
+<div class="find"><input id="q" type="search" placeholder="Find a player" aria-label="Find a player or team" autocomplete="off">
+<select id="game" aria-label="Game"><option value="">All games</option></select>
+<select id="sort" aria-label="Order"><option value="star">Stars first</option><option value="stat">This stat</option><option value="mine">My lines</option><option value="az">A to Z</option></select></div>
+<div class="head"><div class="tabs" id="tabs" role="tablist" aria-label="Stat"></div>
+<div class="cols"><span>Player</span><div class="now"><button id="prev" aria-label="Previous stat">‹</button><b id="stat" aria-live="polite">Points</b><button id="next" aria-label="Next stat">›</button></div></div></div>
+<main class="board"><div id="lane"></div><div id="pan" tabindex="0" aria-label="Stat column, swipe sideways"></div></main>
+<section class="key">
+<p><b>Big number</b> is tonight's projection. <b>Avg</b> is this season, <b>L10</b> is his last 10 games.</p>
+<p><b>Set line</b> opens a player. Blue means the chance clears what you need to break even. A clear box means pass.</p>
+<p>In a test on 9,105 player games this season, picks given 55 to 60% hit 56 to 58% of the time. Less picks on star scorers did worse: given about 61%, they hit 52 to 57%. The test used my own lines, not DraftKings'. If a standard line looks far off, check the news before you trust it.</p>
+<p id="src"></p></section>
+</div>
+<style>
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:760px;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:14px 14px 0 0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(20,10,6,.55)}
+.sh{background:var(--lane);color:#fff;padding:14px 8px 12px 16px;display:grid;grid-template-columns:minmax(0,1fr) 44px;position:sticky;top:0;z-index:1}
+.sh h2{font:800 26px/1.05 var(--cond);margin:0}.sh p{margin:2px 0 0;font-size:15px}.sh button{height:44px;border:0;background:none;color:#fff;font-size:28px}
+.in{padding:14px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.step{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;align-items:center;text-align:center;background:var(--soft);border-radius:10px}
+.step button{height:72px;border:0;background:none;font:700 38px/1 var(--cond)}.step b{font:800 46px/1 var(--cond);display:block}.step span{font-size:14px;color:var(--mute)}
+.ml{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.ml button{height:66px;border:2px solid var(--line);background:none;border-radius:10px;font-weight:600;line-height:1.1}.ml b{font:800 28px/1 var(--cond);display:block}
+.ml button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+#call{font:700 21px/1.2 var(--cond);margin:12px 0 4px}#why{margin:0 0 14px;color:var(--mute);font-size:15px}
+.in h3{font:800 20px/1.1 var(--cond);margin:20px 0 6px}.in h3+p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.lad button{display:grid;grid-template-columns:64px minmax(0,1fr) 54px 72px;gap:10px;align-items:center;width:100%;height:46px;border:0;border-bottom:1px solid var(--line);background:none;text-align:end;padding:0 6px 0 0}
+.lad button>b{font:800 21px/1 var(--cond);text-align:start;padding-left:8px}.lad i{height:12px;background:var(--soft);display:block}.lad i s{display:block;height:100%;background:var(--ink)}
+.lad button[aria-current=true]{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink)}
+.lad .lh{display:grid;grid-template-columns:64px minmax(0,1fr) 54px 72px;gap:10px;font-size:13px;color:var(--mute);text-align:end;padding-right:6px}.lad .lh :first-child{text-align:start;padding-left:8px}
+.bars{display:flex;gap:4px;height:150px;align-items:flex-end;position:relative;margin-top:6px}
+.bars div{flex:1;text-align:center;font-size:13px;line-height:1.2}.bars s{display:block;background:var(--line);text-decoration:none}.bars .hit s{background:var(--lane)}.bars b{font:700 16px/1.2 var(--cond)}.bars small{color:var(--mute);font-size:13px;font-family:var(--cond);display:block}
+.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:15px}.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.pay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:15px}.pay select{height:44px;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0 8px;font-size:16px}
+.clear{height:46px;width:100%;margin-top:20px;border:1px solid var(--line);background:none;border-radius:8px;font-weight:600}
+</style>
+<dialog id="sheet" aria-labelledby="who"><div class="sh"><div><h2 id="who"></h2><p id="sub"></p></div><button id="x" aria-label="Close">×</button></div>
+<div class="in">
+<div class="step"><button id="dn" aria-label="Lower line">−</button><div><b id="ln" aria-live="polite"></b><span id="lnl"></span></div><button id="up" aria-label="Higher line">+</button></div>
+<div class="ml"><button id="more"></button><button id="less"></button></div>
+<p id="call"></p><p id="why"></p>
+<div class="pay"><label for="entry">My entry</label><select id="entry"><option value="2,3">2 picks pays 3×</option><option value="3,6">3 picks pays 6×</option><option value="4,10">4 picks pays 10×</option></select></div>
+<h3 id="lh"></h3><p>Take a line only if DraftKings' multiplier for that pick is at least the number on the right.</p>
+<div class="lad" id="lad"></div>
+<h3 id="rh"></h3><div class="bars" id="bars"></div>
+<h3>What moved the projection</h3><dl class="facts" id="facts"></dl>
+<button class="clear" id="clr">Clear this line</button>
+</div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+// key, tab, full name, columns in each game row (after date, opponent, minutes: PTS REB AST 3PM STL BLK)
+const S=[['PTS','Pts','Points',[3]],['REB','Reb','Rebounds',[4]],['AST','Ast','Assists',[5]],['PRA','P+R+A','Pts + Reb + Ast',[3,4,5]],['3PM','3PT','3-pointers made',[6]],['PR','P+R','Pts + Reb',[3,4]],['PA','P+A','Pts + Ast',[3,5]],['RA','R+A','Reb + Ast',[4,5]],['STL','Stl','Steals',[7]],['BLK','Blk','Blocks',[8]]];
+let D,P=[],view=[],at=0,cur=null,side='more',st={stat:0,sort:'star',game:'',entry:'2,3',lines:{},day:''};
+try{st={...st,...JSON.parse(localStorage.pick6||'{}')}}catch{}
+const save=()=>{try{localStorage.pick6=JSON.stringify(st)}catch{}};
+const vals=(p,i)=>p.g.map(g=>S[i][3].reduce((a,c)=>a+g[c],0)),mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+// chance of finishing above the line: negative binomial with this player's own spread
+const over=(L,mu,a)=>{const r=1/a,q=mu/(r+mu);let t=Math.pow(r/(r+mu),r),c=0;for(let k=0;k<=Math.floor(L);k++){c+=t;t*=(k+r)/(k+1)*q}return Math.min(.99,Math.max(.01,1-c))};
+const ch=(p,i,L)=>over(L,p.s[S[i][0]][0],p.s[S[i][0]][1]);
+const fair=(p,i)=>{let L=.5;while(ch(p,i,L)>.5&&L<90)L++;return L>.5&&Math.abs(ch(p,i,L-1)-.5)<Math.abs(ch(p,i,L)-.5)?L-1:L};
+const need=()=>{const[n,x]=st.entry.split(',');return Math.pow(1/x,1/n)};
+const key=(p,i)=>p.id+S[i][0],pc=x=>Math.round(x*100)+'%';
+const grade=c=>c>=need()+.05?2:c>=need()?1:0;
+const best=(p,i)=>{const L=st.lines[key(p,i)];if(L==null)return null;const m=ch(p,i,L);return m>=.5?{L,w:'More',c:m}:{L,w:'Less',c:1-m}};
+const cell=(p,i)=>{const v=vals(p,i),b=best(p,i);return`<button class="c" data-p="${p.id}" tabindex="${i===at?0:-1}" aria-label="${esc(p.n)} ${S[i][2]}"><span class="n"><strong>${p.s[S[i][0]][0].toFixed(1)}</strong><small>Avg <b>${mean(v).toFixed(1)}</b><br>L10 <b>${mean(v.slice(-10)).toFixed(1)}</b></small></span>${b?`<span class="k y${grade(b.c)}"><b>${b.w} ${b.L}</b>${pc(b.c)}</span>`:'<span class="k">Set line</span>'}</button>`};
+const list=()=>{const q=$('q').value.trim().toLowerCase(),m=p=>S.some((_,i)=>st.lines[key(p,i)]!=null);
+ view=P.filter(p=>(!q||(p.n+' '+p.t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))&&(!st.game||st.game.split('@').includes(p.t))&&(st.sort!=='mine'||m(p)));
+ const k=S[at][0];if(st.sort==='stat')view.sort((a,b)=>b.s[k][0]-a.s[k][0]);if(st.sort==='az')view.sort((a,b)=>a.n.localeCompare(b.n))};
+const draw=()=>{list();
+ $('lane').innerHTML=view.map(p=>{const[f,...r]=p.n.split(' ');return`<button data-p="${p.id}"><i>${esc(f)}</i><b>${esc(r.join(' ')||f)}</b><small>${p.q?'<u>Q</u>':p.note?'<u>!</u>':''}${esc(p.t)} ${p.h?'vs':'at'} ${esc(p.o)}</small></button>`}).join('');
+ $('pan').innerHTML=view.length?S.map((_,i)=>`<div class="pg">${view.map(p=>cell(p,i)).join('')}</div>`).join(''):`<p class="none">${st.sort==='mine'?'No lines set yet. Tap any player to set one.':'No player matches. Try a last name or team.'}</p>`;
+ $('pan').scrollLeft=at*$('pan').clientWidth};
+const mark=()=>{$('stat').textContent=S[at][2];$('prev').disabled=!at;$('next').disabled=at===S.length-1;
+ [...$('tabs').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===at);if(i===at)$('tabs').scrollTo({left:b.offsetLeft-$('tabs').clientWidth/2+b.offsetWidth/2})});
+ document.querySelectorAll('.pg').forEach((g,i)=>g.querySelectorAll('button').forEach(b=>b.tabIndex=i===at?0:-1))};
+const go=i=>{at=Math.max(0,Math.min(S.length-1,i));st.stat=at;save();mark();if(st.sort==='stat')draw();else $('pan').scrollLeft=at*$('pan').clientWidth};
+let tm;$('pan').onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!view.length)return;const i=Math.round($('pan').scrollLeft/$('pan').clientWidth);if(i!==at)go(i)},70)};
+$('pan').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at+d)}};
+$('tabs').innerHTML=S.map((s,i)=>`<button role="tab" data-i="${i}">${s[1]}</button>`).join('');
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);
+let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;$('pan').scrollLeft=at*$('pan').clientWidth}});
+const sheet=()=>{const p=cur,i=at,L=st.lines[key(p,i)]??fair(p,i),m=ch(p,i,L),c=side==='more'?m:1-m,w=side==='more'?'More':'Less',n=need(),v=vals(p,i),last=p.g.slice(-10),lv=v.slice(-10),[mu,,op,ab]=p.s[S[i][0]];
+ $('who').textContent=p.n;$('sub').textContent=`${p.t} ${p.h?'vs':'at'} ${p.o}${p.note?' · '+p.note:''}`;
+ $('ln').textContent=L;$('lnl').textContent=S[i][2]+(st.lines[key(p,i)]==null?', my even line':'');$('dn').disabled=L<=.5;
+ $('more').innerHTML=`<b>${pc(m)}</b>More`;$('less').innerHTML=`<b>${pc(1-m)}</b>Less`;$('more').setAttribute('aria-pressed',side==='more');$('less').setAttribute('aria-pressed',side==='less');
+ $('call').textContent=['Pass at the standard payout','Lean '+w,'Strong '+w][grade(c)]+(side==='less'&&grade(c)&&mean(vals(p,0))>=20?', but star Less picks run cold':'');
+ $('why').textContent=`This entry needs ${pc(n)} per pick to break even. ${w} ${L} is at ${pc(c)}.`;
+ $('lh').textContent=side==='more'?'Raise the line for more money':'Drop the line for more money';
+ const f=fair(p,i),big=mu>18?2:1,rows=[];for(let j=-3;j<=6;j++){const x=side==='more'?f+j*big:f-j*big;if(x>=.5)rows.push(x)}if(!rows.includes(L)){rows.push(L);rows.sort((a,b)=>side==='more'?a-b:b-a)}
+ $('lad').innerHTML='<div class="lh"><span>Line</span><span></span><span>Chance</span><span>Needs</span></div>'+rows.map(x=>{const o=ch(p,i,x),q=side==='more'?o:1-o;return`<button data-l="${x}" aria-current="${x===L}"><b>${x}</b><i><s style="width:${q*100}%"></s></i><span>${pc(q)}</span><span>${(n/q).toFixed(n/q<10?2:0)}×</span></button>`}).join('');
+ const hit=x=>side==='more'?x>L:x<L,mx=Math.max(...lv,1);
+ $('rh').textContent=`${w} ${L}: hit ${lv.filter(hit).length} of last ${lv.length}, ${v.filter(hit).length} of ${v.length} this season`;
+ $('bars').innerHTML=last.map((g,j)=>`<div class="${hit(lv[j])?'hit':''}"><b>${lv[j]}</b><s style="height:${Math.max(2,lv[j]/mx*88)}px"></s><small>${esc(g[1])}<br>${g[2]}m</small></div>`).join('');
+ const sg=x=>(x>0?'+':'')+x.toFixed(0)+'%',o=D.meta.outs[p.t]||[];
+ $('facts').innerHTML=[['Projection',mu.toFixed(1)],['Season average',mean(v).toFixed(1)],['Last 10',mean(lv).toFixed(1)],['Expected minutes',p.m.toFixed(0)],[`${p.o} vs ${({G:'guards',F:'forwards',C:'centers'})[p.p]}`,Math.abs(op)<.5?'No real effect':sg(op)],['Change in who is out',Math.abs(ab)<.5?'No real effect':sg(ab)],['Teammates out',o.join(', ')||'None listed']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')};
+const set=L=>{const k=key(cur,at);if(L==null)delete st.lines[k];else st.lines[k]=Math.max(.5,L);save();sheet();const b=$('pan').children[at]?.querySelector(`[data-p="${cur.id}"]`);if(b)b.outerHTML=cell(cur,at)};
+const now=()=>st.lines[key(cur,at)]??fair(cur,at);
+const open=e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=P.find(p=>p.id==b.dataset.p);const x=best(cur,at);side=x&&x.w==='Less'?'less':'more';sheet();$('sheet').showModal();$('sheet').scrollTop=0};
+$('lane').onclick=open;$('pan').onclick=open;$('dn').onclick=()=>set(now()-1);$('up').onclick=()=>set(now()+1);
+$('more').onclick=()=>{side='more';set(now())};$('less').onclick=()=>{side='less';set(now())};
+$('lad').onclick=e=>{const b=e.target.closest('button');if(b)set(+b.dataset.l)};$('clr').onclick=()=>{set(null);$('sheet').close()};
+$('x').onclick=()=>$('sheet').close();$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
+$('sheet').onclose=()=>{if(st.sort==='mine')draw()};
+$('entry').onchange=e=>{st.entry=e.target.value;save();sheet();draw()};
+$('q').oninput=draw;$('game').onchange=e=>{st.game=e.target.value;save();draw()};$('sort').onchange=e=>{st.sort=e.target.value;save();draw()};
+fetch('data.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{D=d;P=d.players;const M=d.meta,day=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),t=new Date(),today=[t.getFullYear(),String(t.getMonth()+1).padStart(2,'0'),String(t.getDate()).padStart(2,'0')].join('-');
+ if(st.day!==M.day){st.day=M.day;st.lines={};st.game='';if(st.sort==='mine')st.sort='star'}
+ $('when').textContent=day(M.day);if(today>M.day){$('old').hidden=false;$('old').textContent=`These are ${day(M.day)} numbers. Don't use them for today.`}
+ $('src').textContent=`Box scores through ${day(M.through)}. Injuries: ${M.injuries}. Q means questionable, ! means a new team or a missed game.`;
+ $('game').innerHTML+=M.games.map(g=>`<option value="${esc(g.id)}">${esc(g.id.replace('@',' at '))}</option>`).join('');
+ at=Math.min(st.stat,S.length-1);$('game').value=st.game;$('sort').value=st.sort;$('entry').value=st.entry;save();draw();mark()
+}).catch(()=>{$('when').textContent='Stats did not load. Reopen the page.'});
+}
+</script></body></html>
