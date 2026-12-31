@@ -21,12 +21,18 @@ p=pd.concat([hist.assign(fut=0),pd.DataFrame(rows)],ignore_index=True).sort_valu
 p=add_form(features(p)); p['absent']=absent(p); p=absent_change(p); p['ok']=(p.n>=10)&(p.emin>=12)
 fu=p.fut==1; now=hist[hist.season==Y]
 tg=now.groupby('team_id').game_date.unique()
+avgmin=now.groupby('athlete_id').minutes.mean()
+def why(f,k,ac):
+    """Steps from his season average to the projection: minutes, production per minute, opponent, teammates out, home/rest. They add up to the gap."""
+    w,c=ac; avg=f[k+'_sz'].values; mins=avg*(f.emin/f.athlete_id.map(avgmin)).values; form=bases(f,k)@w
+    t1=form*np.exp(c[0]+c[3]*f.home.values+c[4]*f.b2b.values); t2=t1*np.exp(c[1]*f[k+'_opp'].values); t3=t2*np.exp(c[2]*f.absd.values/48); t4=t3*np.exp(c[5]*f.mtrend.values)
+    return [[round(float(v),2) for v in row] for row in np.column_stack([mins-avg+t4-t3,form-mins,t2-t1,t3-t2,t1-form])]
 res={}
 for k in STATS:
     p[k+'_opp']=opp_factor(p,k); tr=p[p.ok&~fu]; y=tr[k].values.astype(float); ac=fit(tr,k,it=200); c=ac[1]; mu=proj(tr,k,ac); a=disp(y,mu)
     z=pd.DataFrame({'id':tr.athlete_id,'z':(y-mu)**2/(mu+a*mu**2)}).groupby('id').z.agg(['sum','count'])
     f=p[fu]; m=proj(f,k,ac); q=((f.athlete_id.map(z['sum']).fillna(0)+25)/(f.athlete_id.map(z['count']).fillna(0)+25)).clip(.5,2).values
-    res[k]={i:(round(float(mm),2),round(float(max(1e-3,(qq*(mm+a*mm*mm)-mm)/mm**2)),4),round(float((np.exp(c[1]*o)-1)*100),1),round(float((np.exp(c[2]*ab/48)-1)*100),1)) for i,mm,qq,o,ab in zip(f.athlete_id,m,q,f[k+'_opp'],f.absd)}
+    res[k]={i:(round(float(mm),2),round(float(max(1e-3,(qq*(mm+a*mm*mm)-mm)/mm**2)),4),round(float((np.exp(c[1]*o)-1)*100),1),round(float((np.exp(c[2]*ab/48)-1)*100),1),round(float((np.exp(c[5]*mt)-1)*100),1),y_) for i,mm,qq,o,ab,mt,y_ in zip(f.athlete_id,m,q,f[k+'_opp'],f.absd,f.mtrend,why(f,k,ac))}
 B=['points','rebounds','assists','three_point_field_goals_made','steals','blocks']; P=[]; drop=[]
 for _,r in p[fu].iterrows():
     h=now[now.athlete_id==r.athlete_id]; nm=norm(r.athlete_display_name); q=ques.get(nm,'')

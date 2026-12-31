@@ -34,19 +34,20 @@ h1{font:800 28px/1 var(--cond);margin:0}.top p{margin:0;color:var(--mute);font-s
 .now b{font:800 24px/1 var(--cond)}.now button{height:48px;border:0;background:none;font-size:26px;line-height:1}.now button:disabled{opacity:.25}
 .board{display:grid;grid-template-columns:var(--l) minmax(0,1fr)}
 #lane{background:var(--lane);color:#fff}
-#lane button,.c{height:72px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:block;text-align:start;overflow:hidden}
+#lane button,.c{height:86px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;display:block;text-align:start;overflow:hidden}
 #lane button{color:#fff;border-color:rgba(255,255,255,.22);padding:0 8px 0 16px}
 #lane i{font:500 15px/1.1 var(--cond);display:block}#lane b{font:800 19px/1.1 var(--cond);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lane small{font-size:13px;display:block;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lane u{text-decoration:none;background:#fff;color:#8f2a08;font-weight:700;padding:0 5px;border-radius:3px;margin-right:4px}
 #pan{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#pan::-webkit-scrollbar{display:none}
 .pg{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always}
-.c{padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+.c{padding:0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 8px}
 .c .n{display:flex;align-items:center;gap:11px}.c .n strong{font:800 34px/1 var(--cond);min-width:2.05em}
 .c .n small{font-size:14px;line-height:1.3;color:var(--mute);white-space:nowrap}.c .n small b{color:var(--ink);font-weight:700}
+.gap{grid-column:1/-1;font-size:14px;line-height:1.2;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gap b{color:var(--ink);font-weight:700}.gap.big b{background:var(--ink);color:var(--bg);padding:1px 5px;border-radius:3px}
 .k{width:74px;padding:7px 0;text-align:center;border-radius:6px;font-size:13px;line-height:1.15;border:1px solid var(--line);color:var(--mute)}
 .k b{display:block;font:800 19px/1.05 var(--cond)}.k.y1{border-color:var(--go);color:var(--go)}.k.y2{background:var(--go);border-color:var(--go);color:var(--goink)}
 .none{padding:40px 16px;text-align:center;color:var(--mute);grid-column:1/-1;margin:0}
-@media(max-width:480px){.app{--l:clamp(116px,34vw,150px)}#lane button,.cols>span{padding-left:12px}#lane button{padding-right:4px}#lane b{font-size:17px}.c{padding:0 10px;gap:6px}.c .n{gap:6px}.c .n strong{font-size:30px;min-width:1.95em}.c .n small{font-size:13px}.k{width:68px}.k b{font-size:17px}.find{gap:6px}.find select{font-size:16px;max-width:30vw}}
+@media(max-width:480px){.app{--l:clamp(116px,34vw,150px)}#lane button,.cols>span{padding-left:12px}#lane button{padding-right:4px}#lane b{font-size:17px}.c{padding:0 10px;gap:5px 6px}.c .n{gap:6px}.c .n strong{font-size:30px;min-width:1.95em}.c .n small{font-size:13px}.k{width:68px}.k b{font-size:17px}.find{gap:6px}.find select{font-size:16px;max-width:30vw}}
 .key{padding:18px 16px 32px;color:var(--mute);font-size:15px}.key p{margin:0 0 10px;max-width:64ch}.key b{color:var(--ink)}
 </style>
 <div class="app">
@@ -54,14 +55,15 @@ h1{font:800 28px/1 var(--cond);margin:0}.top p{margin:0;color:var(--mute);font-s
 <p id="old" hidden></p>
 <div class="find"><input id="q" type="search" placeholder="Find a player" aria-label="Find a player or team" autocomplete="off">
 <select id="game" aria-label="Game"><option value="">All games</option></select>
-<select id="sort" aria-label="Order"><option value="star">Stars first</option><option value="stat">This stat</option><option value="mine">My lines</option><option value="az">A to Z</option></select></div>
+<select id="sort" aria-label="Order"><option value="star">Stars first</option><option value="stat">This stat</option><option value="gap">Biggest gap</option><option value="mine">My lines</option><option value="az">A to Z</option></select></div>
 <div class="head"><div class="tabs" id="tabs" role="tablist" aria-label="Stat"></div>
 <div class="cols"><span>Player</span><div class="now"><button id="prev" aria-label="Previous stat">‹</button><b id="stat" aria-live="polite">Points</b><button id="next" aria-label="Next stat">›</button></div></div></div>
 <main class="board"><div id="lane"></div><div id="pan" tabindex="0" aria-label="Stat column, swipe sideways"></div></main>
 <section class="key">
 <p><b>Big number</b> is tonight's projection. <b>Avg</b> is this season, <b>L10</b> is his last 10 games.</p>
+<p><b>vs avg</b> is the projection minus his season average, with the main reason. A dark tag means a gap of 20% or more. Sort by <b>Biggest gap</b> to see them first. In past games, players with a gap that big landed on the projection's side of their average 62 to 70% of the time for points. DraftKings usually knows about these changes too, so a gap alone isn't an edge.</p>
 <p><b>Set line</b> opens a player. Blue means the chance clears what you need to break even. A clear box means pass.</p>
-<p>In a test on 9,105 player games this season, picks given 55 to 60% hit 56 to 58% of the time. Less picks on star scorers did worse: given about 61%, they hit 52 to 57%. The test used my own lines, not DraftKings'. If a standard line looks far off, check the news before you trust it.</p>
+<p>In a test on 9,105 player games, picks given 55 to 60% hit 56 to 58% of the time, but against my own lines. <b>Against real Pick6 lines it did not win:</b> on three nights this fall (23 games), picks it gave 55% or more hit 49%, and harder lines it called worth it paid back less than they needed to. Use it for research, not as a signal to bet.</p>
 <p id="src"></p></section>
 </div>
 <style>
@@ -83,7 +85,8 @@ dialog::backdrop{background:rgba(20,10,6,.55)}
 .lad .lh{display:grid;grid-template-columns:64px minmax(0,1fr) 54px 72px;gap:10px;font-size:13px;color:var(--mute);text-align:end;padding-right:6px}.lad .lh :first-child{text-align:start;padding-left:8px}
 .bars{display:flex;gap:4px;height:150px;align-items:flex-end;position:relative;margin-top:6px}
 .bars div{flex:1;text-align:center;font-size:13px;line-height:1.2}.bars s{display:block;background:var(--line);text-decoration:none}.bars .hit s{background:var(--lane)}.bars b{font:700 16px/1.2 var(--cond)}.bars small{color:var(--mute);font-size:13px;font-family:var(--cond);display:block}
-.facts{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:15px}.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.wf div{display:grid;grid-template-columns:minmax(0,1fr) 96px 52px;gap:10px;align-items:center;min-height:38px;border-bottom:1px solid var(--line);font-size:16px}.wf .t{font-weight:700}.wf>div>b{text-align:end;font:800 19px/1 var(--cond)}.wf i{height:12px;position:relative;background:linear-gradient(var(--line),var(--line)) 50% 0/2px 100% no-repeat}.wf i s{position:absolute;top:0;height:100%;background:var(--lane)}
+.facts{margin:14px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;font-size:15px}.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
 .pay{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:6px;font-size:15px}.pay select{height:44px;border:1px solid var(--line);background:var(--soft);border-radius:6px;padding:0 8px;font-size:16px}
 .clear{height:46px;width:100%;margin-top:20px;border:1px solid var(--line);background:none;border-radius:8px;font-weight:600}
 </style>
@@ -96,7 +99,7 @@ dialog::backdrop{background:rgba(20,10,6,.55)}
 <h3 id="lh"></h3><p>Take a line only if DraftKings' multiplier for that pick is at least the number on the right.</p>
 <div class="lad" id="lad"></div>
 <h3 id="rh"></h3><div class="bars" id="bars"></div>
-<h3>What moved the projection</h3><dl class="facts" id="facts"></dl>
+<h3 id="gh"></h3><div class="wf" id="wf"></div><dl class="facts" id="facts"></dl>
 <button class="clear" id="clr">Clear this line</button>
 </div></dialog>
 <script>
@@ -116,10 +119,14 @@ const need=()=>{const[n,x]=st.entry.split(',');return Math.pow(1/x,1/n)};
 const key=(p,i)=>p.id+S[i][0],pc=x=>Math.round(x*100)+'%';
 const grade=c=>c>=need()+.05?2:c>=need()?1:0;
 const best=(p,i)=>{const L=st.lines[key(p,i)];if(L==null)return null;const m=ch(p,i,L);return m>=.5?{L,w:'More',c:m}:{L,w:'Less',c:1-m}};
-const cell=(p,i)=>{const v=vals(p,i),b=best(p,i);return`<button class="c" data-p="${p.id}" tabindex="${i===at?0:-1}" aria-label="${esc(p.n)} ${S[i][2]}"><span class="n"><strong>${p.s[S[i][0]][0].toFixed(1)}</strong><small>Avg <b>${mean(v).toFixed(1)}</b><br>L10 <b>${mean(v.slice(-10)).toFixed(1)}</b></small></span>${b?`<span class="k y${grade(b.c)}"><b>${b.w} ${b.L}</b>${pc(b.c)}</span>`:'<span class="k">Set line</span>'}</button>`};
+const cell=(p,i)=>{const v=vals(p,i),b=best(p,i),q=gapOf(p,i);return`<button class="c" data-p="${p.id}" tabindex="${i===at?0:-1}" aria-label="${esc(p.n)} ${S[i][2]}"><span class="n"><strong>${p.s[S[i][0]][0].toFixed(1)}</strong><small>Avg <b>${mean(v).toFixed(1)}</b><br>L10 <b>${mean(v.slice(-10)).toFixed(1)}</b></small></span>${b?`<span class="k y${grade(b.c)}"><b>${b.w} ${b.L}</b>${pc(b.c)}</span>`:'<span class="k">Set line</span>'}<span class="gap${q.big?' big':''}"><b>${sn(q.g)}</b> ${q.few?'only '+p.g.length+' games':Math.abs(q.g)<.05?'same as avg':'vs avg'+(q.why?': '+q.why:'')}</span></button>`};
+// gap = projection minus season average; the reasons (minutes, form, opponent, teammates, other) add up to it
+const FEW=8,WHY=[['More minutes','Fewer minutes','more minutes','fewer minutes'],['More per minute','Less per minute','more per minute','less per minute'],['Easier matchup','Tougher matchup','easier matchup','tougher matchup'],['Teammates out','Teammates back','teammates out','teammates back'],['Home, rest, other','Home, rest, other','home or rest','home or rest']];
+const gapOf=(p,i)=>{const avg=mean(vals(p,i)),[mu,,,,,w]=p.s[S[i][0]],g=mu-avg,few=p.g.length<FEW;let top=-1;if(w)w.forEach((x,j)=>{if(x*g>0&&(top<0||Math.abs(x)>Math.abs(w[top])))top=j});return{avg,mu,g,w,few,big:!few&&avg>0&&Math.abs(g)/avg>=.2,why:top<0?'':WHY[top][g>0?2:3]}};
+const sn=x=>(x<-.04?'−':x>.04?'+':'')+Math.abs(x).toFixed(1);
 const list=()=>{const q=$('q').value.trim().toLowerCase(),m=p=>S.some((_,i)=>st.lines[key(p,i)]!=null);
  view=P.filter(p=>(!q||(p.n+' '+p.t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(q.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))&&(!st.game||st.game.split('@').includes(p.t))&&(st.sort!=='mine'||m(p)));
- const k=S[at][0];if(st.sort==='stat')view.sort((a,b)=>b.s[k][0]-a.s[k][0]);if(st.sort==='az')view.sort((a,b)=>a.n.localeCompare(b.n))};
+ const k=S[at][0];if(st.sort==='stat')view.sort((a,b)=>b.s[k][0]-a.s[k][0]);if(st.sort==='gap'){const G=new Map(view.map(p=>[p.id,gapOf(p,at)]));view.sort((a,b)=>G.get(a.id).few-G.get(b.id).few||Math.abs(G.get(b.id).g)-Math.abs(G.get(a.id).g))}if(st.sort==='az')view.sort((a,b)=>a.n.localeCompare(b.n))};
 const draw=()=>{list();
  $('lane').innerHTML=view.map(p=>{const[f,...r]=p.n.split(' ');return`<button data-p="${p.id}"><i>${esc(f)}</i><b>${esc(r.join(' ')||f)}</b><small>${p.q?'<u>Q</u>':p.note?'<u>!</u>':''}${esc(p.t)} ${p.h?'vs':'at'} ${esc(p.o)}</small></button>`}).join('');
  $('pan').innerHTML=view.length?S.map((_,i)=>`<div class="pg">${view.map(p=>cell(p,i)).join('')}</div>`).join(''):`<p class="none">${st.sort==='mine'?'No lines set yet. Tap any player to set one.':'No player matches. Try a last name or team.'}</p>`;
@@ -127,13 +134,13 @@ const draw=()=>{list();
 const mark=()=>{$('stat').textContent=S[at][2];$('prev').disabled=!at;$('next').disabled=at===S.length-1;
  [...$('tabs').children].forEach((b,i)=>{b.setAttribute('aria-selected',i===at);if(i===at)$('tabs').scrollTo({left:b.offsetLeft-$('tabs').clientWidth/2+b.offsetWidth/2})});
  document.querySelectorAll('.pg').forEach((g,i)=>g.querySelectorAll('button').forEach(b=>b.tabIndex=i===at?0:-1))};
-const go=i=>{at=Math.max(0,Math.min(S.length-1,i));st.stat=at;save();mark();if(st.sort==='stat')draw();else $('pan').scrollLeft=at*$('pan').clientWidth};
+const go=i=>{at=Math.max(0,Math.min(S.length-1,i));st.stat=at;save();mark();if(st.sort==='stat'||st.sort==='gap')draw();else $('pan').scrollLeft=at*$('pan').clientWidth};
 let tm;$('pan').onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!view.length)return;const i=Math.round($('pan').scrollLeft/$('pan').clientWidth);if(i!==at)go(i)},70)};
 $('pan').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();go(at+d)}};
 $('tabs').innerHTML=S.map((s,i)=>`<button role="tab" data-i="${i}">${s[1]}</button>`).join('');
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)};$('prev').onclick=()=>go(at-1);$('next').onclick=()=>go(at+1);
 let W=innerWidth;addEventListener('resize',()=>{if(innerWidth!==W){W=innerWidth;$('pan').scrollLeft=at*$('pan').clientWidth}});
-const sheet=()=>{const p=cur,i=at,L=st.lines[key(p,i)]??fair(p,i),m=ch(p,i,L),c=side==='more'?m:1-m,w=side==='more'?'More':'Less',n=need(),v=vals(p,i),last=p.g.slice(-10),lv=v.slice(-10),[mu,,op,ab]=p.s[S[i][0]];
+const sheet=()=>{const p=cur,i=at,L=st.lines[key(p,i)]??fair(p,i),m=ch(p,i,L),c=side==='more'?m:1-m,w=side==='more'?'More':'Less',n=need(),v=vals(p,i),last=p.g.slice(-10),lv=v.slice(-10),mu=p.s[S[i][0]][0];
  $('who').textContent=p.n;$('sub').textContent=`${p.t} ${p.h?'vs':'at'} ${p.o}${p.note?' · '+p.note:''}`;
  $('ln').textContent=L;$('lnl').textContent=S[i][2]+(st.lines[key(p,i)]==null?', my even line':'');$('dn').disabled=L<=.5;
  $('more').innerHTML=`<b>${pc(m)}</b>More`;$('less').innerHTML=`<b>${pc(1-m)}</b>Less`;$('more').setAttribute('aria-pressed',side==='more');$('less').setAttribute('aria-pressed',side==='less');
@@ -145,8 +152,11 @@ const sheet=()=>{const p=cur,i=at,L=st.lines[key(p,i)]??fair(p,i),m=ch(p,i,L),c=
  const hit=x=>side==='more'?x>L:x<L,mx=Math.max(...lv,1);
  $('rh').textContent=`${w} ${L}: hit ${lv.filter(hit).length} of last ${lv.length}, ${v.filter(hit).length} of ${v.length} this season`;
  $('bars').innerHTML=last.map((g,j)=>`<div class="${hit(lv[j])?'hit':''}"><b>${lv[j]}</b><s style="height:${Math.max(2,lv[j]/mx*88)}px"></s><small>${esc(g[1])}<br>${g[2]}m</small></div>`).join('');
- const sg=x=>(x>0?'+':'')+x.toFixed(0)+'%',o=D.meta.outs[p.t]||[];
- $('facts').innerHTML=[['Projection',mu.toFixed(1)],['Season average',mean(v).toFixed(1)],['Last 10',mean(lv).toFixed(1)],['Expected minutes',p.m.toFixed(0)],[`${p.o} vs ${({G:'guards',F:'forwards',C:'centers'})[p.p]}`,Math.abs(op)<.5?'No real effect':sg(op)],['Change in who is out',Math.abs(ab)<.5?'No real effect':sg(ab)],['Teammates out',o.join(', ')||'None listed']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')};
+ const o=D.meta.outs[p.t]||[],G=gapOf(p,i),t1=x=>+x.toFixed(1);
+ $('gh').textContent=Math.abs(G.g)<.05?'Right at his season average':`Why he's ${Math.abs(G.g).toFixed(1)} ${G.g>0?'above':'below'} his average`;
+ const W=(G.w||[]).map(t1);if(W.length)W[4]=t1(t1(G.mu)-t1(G.avg)-W[0]-W[1]-W[2]-W[3]);const mxw=Math.max(...W.map(Math.abs),.1);
+ $('wf').innerHTML=`<div class="t"><span>Season average</span><i style="background:none"></i><b>${G.avg.toFixed(1)}</b></div>`+W.map((x,j)=>[x,j]).filter(([x])=>x).map(([x,j])=>`<div><span>${WHY[j][x>0?0:1]}</span><i><s style="${x>0?'left':'right'}:50%;width:${Math.abs(x)/mxw*50}%"></s></i><b>${sn(x)}</b></div>`).join('')+`<div class="t"><span>Projection</span><i style="background:none"></i><b>${G.mu.toFixed(1)}</b></div>`;
+ $('facts').innerHTML=[['Last 10',mean(lv).toFixed(1)],['Expected minutes',`${p.m.toFixed(0)} (averages ${mean(p.g.map(g=>g[2])).toFixed(0)})`],['Teammates out',o.join(', ')||'None listed']].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')};
 const set=L=>{const k=key(cur,at);if(L==null)delete st.lines[k];else st.lines[k]=Math.max(.5,L);save();sheet();const b=$('pan').children[at]?.querySelector(`[data-p="${cur.id}"]`);if(b)b.outerHTML=cell(cur,at)};
 const now=()=>st.lines[key(cur,at)]??fair(cur,at);
 const open=e=>{const b=e.target.closest('[data-p]');if(!b)return;cur=P.find(p=>p.id==b.dataset.p);const x=best(cur,at);side=x&&x.w==='Less'?'less':'more';sheet();$('sheet').showModal();$('sheet').scrollTop=0};

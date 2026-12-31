@@ -1,8 +1,11 @@
 name: Update board
 on:
   schedule:
-    - cron: '37 16 * * *'   # 8:37 am Pacific in winter, 9:37 am in summer time
-    - cron: '17 22 * * *'   # 2:17 pm Pacific in winter, 3:17 pm in summer time
+    # GitHub can start these late, so there are spares before tip-off. Times are Pacific in winter; one hour later in summer.
+    - cron: '37 16 * * *'   # 8:37 am
+    - cron: '7 20 * * *'    # 12:07 pm
+    - cron: '17 22 * * *'   # 2:17 pm
+    - cron: '43 23 * * *'   # 3:43 pm
   workflow_dispatch:
   push:
     branches: [main]
@@ -20,6 +23,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a job that waited in line still starts from the newest files
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'

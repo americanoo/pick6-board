@@ -63,11 +63,12 @@ def height_gap(p):
 def add_form(p):
     """L10/season averages known before the game."""
     g=p.groupby('athlete_id',sort=False)
+    p['mtrend']=np.log((ew2(p,'minutes',2)+3)/(p.emin+3)).fillna(0)   # minutes in his last few games vs his usual
     for k in STATS:
         p[k+'_L10']=g[k].transform(lambda s:s.shift().rolling(10,1).mean()); p[k+'_L20']=g[k].transform(lambda s:s.shift().rolling(20,1).mean()); p[k+'_rm']=(ew2(p,k,14)+.01)/(ew2(p,'minutes',14)+.01); p[k+'_sz']=p.groupby(['athlete_id','season'],sort=False)[k].transform(lambda s:s.shift().expanding().mean()).fillna(p[k+'_L10'])
     return p
 def bases(p,k): return np.maximum(np.column_stack([p.mf*p[k+'_rf'],p.ms*p[k+'_rs'],p[k+'_L20'],p.emin*p[k+'_rm']]),.02)
-def adj_cols(p,k,extra=()): return np.column_stack([np.ones(len(p)),p[k+'_opp'],p.absd/48,p.home,p.b2b]+[p[e] for e in extra]).astype(float)
+def adj_cols(p,k,extra=()): return np.column_stack([np.ones(len(p)),p[k+'_opp'],p.absd/48,p.home,p.b2b,p.mtrend]+[p[e] for e in extra]).astype(float)
 def dev(y,mu): mu=np.maximum(mu,1e-6); return 2*np.mean(np.where(y>0,y*np.log(np.maximum(y,1e-9)/mu),0)-(y-mu))
 def fit(p,k,extra=(),it=25):
     """projection = weighted average of his form (weights >=0, sum to 1) x level, matchup, teammates-out, home, rest"""
